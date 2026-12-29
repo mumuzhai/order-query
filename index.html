@@ -42,17 +42,17 @@ button.go:disabled{opacity:.5;cursor:wait}
 <main>
   <div>
     <div class="eyebrow">ORDER STATUS</div>
-    <h1>查詢我的訂單</h1>
-    <div class="lead">輸入填單時的手機號碼即可查詢。</div>
+    <h1>訂單狀態查詢</h1>
+    <div class="lead">輸入填單時的手機號碼，馬上幫你找出來。</div>
   </div>
   <form id="f" autocomplete="off">
     <label for="phone">手機號碼</label>
-    <input id="phone" type="tel" inputmode="numeric" placeholder="請輸入手機號碼">
-    <button class="go" id="btn" type="submit">查詢</button>
+    <input id="phone" type="tel" inputmode="numeric" placeholder="輸入手機號碼，我幫你找找">
+    <button class="go" id="btn" type="submit">幫我查查</button>
   </form>
   <div id="demoHelp" class="demo" style="display:none"></div>
   <div id="result" aria-live="polite"></div>
-  <div class="foot">有問題歡迎聯絡官方帳號 @948ppkdr</div>
+  <div class="foot">有問題歡迎敲敲官方帳號 @948ppkdr</div>
 </main>
 
 <style>
@@ -68,6 +68,7 @@ button.go:disabled{opacity:.5;cursor:wait}
 .bar i.on{background:var(--ink)}
 .chev{flex:none;width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
 .card[open] .chev{transform:rotate(-135deg);margin:4px 4px 0 0}
+.greet{font-size:17px;font-weight:800;line-height:1.5;margin-bottom:12px}
 .tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .tools button{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:99px;font-size:12px;font-weight:700;padding:6px 14px;cursor:pointer}
 .card .tiny{font-size:11px;letter-spacing:2px;color:var(--mute);font-weight:700}
@@ -105,11 +106,10 @@ button.go:disabled{opacity:.5;cursor:wait}
 <script>
 const DEMO = false;
 const API_URL = "https://script.google.com/macros/s/AKfycbxR8H2kXLp91CLhkpsnvU0DvjnIHpNrsCW8cmyMOHhmBU7DPUuaahO1RCS-CJWRLULnoQ/exec";
-const DEFAULT_MEMO = "商品抵達台灣後會依序安排寄出，謝謝您的配合！";
 const STEPS = [
-  {t:"已下單", d:"訂單成立，已向韓國端下單", m:["已下單","已訂購"]},
-  {t:"國際運輸中", d:"商品正在從韓國運送到台灣", m:["國際運輸中","運輸中"]},
-  {t:"準備出貨", d:"商品已到台灣，正在準備出貨", m:["準備出貨"]}
+  {t:"已下單", d:"訂單成立，已經幫你向韓國下單啦", m:["已下單","已訂購"]},
+  {t:"國際運輸中", d:"包裹正飛越海洋，往台灣前進中", m:["國際運輸中","運輸中"]},
+  {t:"準備出貨", d:"已經到台灣囉，正在準備寄給你", m:["準備出貨"]}
 ];
 /* 去掉狀態文字前面的符號（例如 ✓、🚢、🔴），只留文字 */
 function clean(v){return String(v==null?"":v).replace(/^[^\p{L}\p{N}]+/u,"").trim()}
@@ -149,7 +149,7 @@ function stepIndex(status){
 }
 function timeline(status){
   const cur = stepIndex(status);
-  if(cur<0) return '<div class="note">目前狀態：'+esc(clean(status)||"確認中")+'。有任何問題歡迎聯絡我們。</div>';
+  if(cur<0) return '<div class="note">目前狀態：'+esc(clean(status)||"確認中")+'。有疑問歡迎敲敲我們～</div>';
   return '<div class="tl">'+STEPS.map((s,i)=>{
     const k = i<cur?"done":(i===cur?"now":"todo");
     const seg = i===STEPS.length-1?"":'<div class="seg'+(i<cur?" done":"")+'"></div>';
@@ -160,18 +160,19 @@ function miniBar(status){
   const cur = stepIndex(status);
   return '<span class="bar" aria-hidden="true">'+STEPS.map((x,i)=>'<i'+(cur>=0&&i<=cur?' class="on"':'')+'></i>').join("")+'</span>';
 }
-function card(o,open){
-  const memo = fmtMemo(o.memo) || DEFAULT_MEMO;
+function greet(n){return 'HI '+esc(n)+'！來看看你的包裹進度'}
+function card(o,open,hi){
+  const memo = fmtMemo(o.memo);
   return '<details class="card"'+(open?' open':'')+'>'+
-   '<summary class="hd"><div class="sm"><div class="brandname">'+esc(o.brand||"代購商品")+'</div>'+
+   '<summary class="hd"><div class="sm">'+(hi?'<div class="hi">'+greet(o.name)+'</div>':'')+'<div class="brandname">'+esc(o.brand||"代購商品")+'</div>'+
      '<div class="mini"><span class="pill">'+esc(clean(o.itemStatus)||"確認中")+'</span>'+miniBar(o.itemStatus)+'</div></div><span class="chev" aria-hidden="true"></span></summary>'+
-   '<div class="sec"><div class="hi">'+esc(o.name)+'，您好</div>'+timeline(o.itemStatus)+'</div>'+
+   '<div class="sec">'+timeline(o.itemStatus)+'</div>'+
    '<div class="sec"><div class="srow"><span class="k">對帳狀態</span><span class="pill line">'+esc(clean(o.payment)||"—")+'</span></div></div>'+
    '<div class="row"><span class="k">出貨方式</span><span class="v">'+esc(o.shipMethod)+'</span></div>'+
    '<div class="row"><span class="k">國際運費</span><span class="v">'+esc(shipText(o.addShipping))+'</span></div>'+
    '<div class="items"><span class="k">商品內容</span><div class="v">'+esc(o.items)+'</div></div>'+
    '<div class="amt"><span class="k">訂購金額</span><span class="n">$'+esc(fmtAmount(o.amount))+'</span></div>'+
-   '<div class="memo"><strong>備註</strong><br>'+esc(memo)+'</div>'+
+   (memo?'<div class="memo"><strong>訂單備註</strong><br>'+esc(memo)+'</div>':'')+
   '</details>';
 }
 function toggleAll(){
@@ -207,24 +208,26 @@ async function check(ev){
   if(ev) ev.preventDefault();
   const phone = $("phone").value.trim();
   const out = $("result");
-  if(!phone){ out.innerHTML='<p class="msg err">請輸入手機號碼</p>'; return; }
+  if(!phone){ out.innerHTML='<p class="msg err">手機號碼還沒填喔</p>'; return; }
   $("btn").disabled = true;
-  out.innerHTML = '<p class="msg">正在連線查詢中…</p>';
+  out.innerHTML = '<p class="msg">正在翻找你的包裹…</p>';
   try{
     const data = await fetchOrders(phone);
     const list = (data && data.orders) ? data.orders : [];
     if(list.length){
       const multi = list.length>1;
-      out.innerHTML = (multi
-        ? '<div class="tools"><span class="count">找到 '+list.length+' 筆訂單</span><button type="button" id="toggle">全部展開</button></div>'
-        : '<div class="count" style="margin-bottom:14px">找到 1 筆訂單</div>')
-        + list.map(o=>card(o,!multi)).join("");
+      const names = Array.from(new Set(list.map(o=>String(o.name||'').trim())));
+      const one = names.length===1 && names[0]!=='';
+      out.innerHTML = (one?'<div class="greet">'+greet(names[0])+'</div>':'') + (multi
+        ? '<div class="tools"><span class="count">找到 '+list.length+' 個你的包裹</span><button type="button" id="toggle">全部展開</button></div>'
+        : '<div class="count" style="margin-bottom:14px">找到 1 個你的包裹</div>')
+        + list.map(o=>card(o,!multi,!one)).join("");
       if(multi) $("toggle").addEventListener("click",toggleAll);
     }else{
-      out.innerHTML = '<p class="msg err">查無訂單，請確認號碼是否正確。</p>';
+      out.innerHTML = '<p class="msg err">找不到耶，再確認一下號碼對不對？</p>';
     }
   }catch(e){
-    out.innerHTML = '<p class="msg err">系統連線失敗，請稍後再試。</p>';
+    out.innerHTML = '<p class="msg err">連線打瞌睡了，等一下再試一次～</p>';
   }finally{
     $("btn").disabled = false;
   }
