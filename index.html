@@ -79,7 +79,7 @@ button.go:disabled{opacity:.5;cursor:wait}
 .k{font-size:13px;color:var(--mute)}
 .pill{font-size:13px;font-weight:700;background:var(--ink);color:#fff;border-radius:99px;padding:6px 14px}
 .pill.stat{background:var(--sb,#171717);color:var(--st,#fff)}
-.pill.pay-cod{background:#fff;color:#8a5a00;border:1px solid #c98a00;padding:5px 14px}
+.pill.pay-cod{background:#fff;color:#c62828;border:1px solid #c62828;padding:5px 14px}
 .pill.line{background:#fff;color:var(--ink);border:1px solid var(--ink);padding:5px 14px}
 .tl{display:flex;flex-direction:column;margin-top:14px;padding:0 4px}
 .st{display:flex;gap:14px}
@@ -164,7 +164,7 @@ function miniBar(status){
   return '<span class="bar" aria-hidden="true">'+STEPS.map((x,i)=>'<i'+(cur>=0&&i<=cur?' class="on"':'')+'></i>').join("")+'</span>';
 }
 function greet(n){return 'HI '+esc(n)+'！來看看你的包裹進度'}
-function payClass(v){return clean(v).includes("貨到付款")?"pay-cod":"line"}
+function payClass(v){const t=clean(v);return (t.includes("貨付")||t.includes("貨到付款"))?"pay-cod":"line"}
 function colorStyle(status){const i=stepIndex(status);if(i<0)return "";const c=STEPS[i].c;return ' style="--sc:'+c[0]+';--sb:'+c[1]+';--st:'+c[2]+'"'}
 function card(o,open,hi){
   const memo = fmtMemo(o.memo);
@@ -193,7 +193,7 @@ const FAKE = {
  "0900000002":[
   {name:"阿宅",amount:2350,payment:"已對帳",itemStatus:"🚢 國際運輸中",shipMethod:"全家 店到店",addShipping:"O",brand:"aespa 日本迷一快閃線上團",items:"迷你專輯 ×2\n透卡 ×1\n海報 ×1",shipDate:"",memo:"運費尚未補收，到貨前會再通知你。"},
   {name:"阿宅",amount:690,payment:"未對帳",itemStatus:"✓已下單",shipMethod:"全家 店到店",addShipping:"X",brand:"TAEYEON 正規四輯 Unspecial",items:"專輯 ×1",shipDate:"",memo:""}],
- "0900000003":[{name:"小花",amount:980,payment:"貨到付款",itemStatus:"🔴 準備出貨",shipMethod:"賣貨便",addShipping:"X",brand:"nmixx 手燈",items:"手燈 ×1",shipDate:"2026-12-02T16:00:00.000Z",memo:"2026-12-02T16:00:00.000Z"}],
+ "0900000003":[{name:"小花",amount:980,payment:"貨付",itemStatus:"🔴 準備出貨",shipMethod:"賣貨便",addShipping:"X",brand:"nmixx 手燈",items:"手燈 ×1",shipDate:"2026-12-02T16:00:00.000Z",memo:"2026-12-02T16:00:00.000Z"}],
  "0900000005":[
   {name:"小琪",amount:1280,payment:"已對帳",itemStatus:"🔴 準備出貨",shipMethod:"7-11 店到店",addShipping:"X",brand:"heart2hearts ICONIC HEART",items:"專輯 Ver.A ×1",shipDate:"",memo:""},
   {name:"小琪",amount:2350,payment:"已對帳",itemStatus:"🚢 國際運輸中",shipMethod:"7-11 店到店",addShipping:"X",brand:"aespa 日本迷一快閃線上團",items:"迷你專輯 ×2",shipDate:"",memo:""},
