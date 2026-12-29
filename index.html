@@ -52,7 +52,7 @@ button.go:disabled{opacity:.5;cursor:wait}
   </form>
   <div id="demoHelp" class="demo" style="display:none"></div>
   <div id="result" aria-live="polite"></div>
-  <div class="foot">有問題歡迎敲敲官方帳號 @948ppkdr</div>
+  <div class="foot">有問題歡迎聯絡官方帳號 @948ppkdr</div>
 </main>
 
 <style>
@@ -65,7 +65,7 @@ button.go:disabled{opacity:.5;cursor:wait}
 .mini .pill{font-size:12px;padding:4px 10px}
 .bar{display:flex;gap:3px}
 .bar i{display:block;width:22px;height:4px;background:#d9d9d9}
-.bar i.on{background:var(--ink)}
+.bar i.on{background:var(--sc,#171717)}
 .chev{flex:none;width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}
 .card[open] .chev{transform:rotate(-135deg);margin:4px 4px 0 0}
 .greet{font-size:17px;font-weight:800;line-height:1.5;margin-bottom:12px}
@@ -78,20 +78,22 @@ button.go:disabled{opacity:.5;cursor:wait}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .k{font-size:13px;color:var(--mute)}
 .pill{font-size:13px;font-weight:700;background:var(--ink);color:#fff;border-radius:99px;padding:6px 14px}
+.pill.stat{background:var(--sb,#171717);color:var(--st,#fff)}
+.pill.pay-cod{background:#fff;color:#8a5a00;border:1px solid #c98a00;padding:5px 14px}
 .pill.line{background:#fff;color:var(--ink);border:1px solid var(--ink);padding:5px 14px}
 .tl{display:flex;flex-direction:column;margin-top:14px;padding:0 4px}
 .st{display:flex;gap:14px}
 .rail{display:flex;flex-direction:column;align-items:center}
 .dot{width:16px;height:16px;border-radius:50%;flex:none}
-.dot.done{background:var(--ink)}
-.dot.now{width:20px;height:20px;margin:-2px;background:#fff;border:6px solid var(--ink)}
+.dot.done{background:var(--sc,#171717)}
+.dot.now{width:20px;height:20px;margin:-2px;background:#fff;border:6px solid var(--sc,#171717)}
 .dot.todo{background:#fff;border:2px solid #9a9a9a}
 .seg{width:2px;flex:1;min-height:26px;background:#d9d9d9}
-.seg.done{background:var(--ink)}
+.seg.done{background:var(--sc,#171717)}
 .stx{display:flex;flex-direction:column;gap:2px;padding-bottom:16px}
 .st:last-child .stx{padding-bottom:0}
 .stt{font-size:15px;font-weight:700;line-height:1.1}
-.stt.now{font-weight:800}
+.stt.now{font-weight:800;color:var(--st,#171717)}
 .stt.todo{color:var(--mute)}
 .std{font-size:13px;color:var(--mute)}
 .note{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.6}
@@ -107,9 +109,10 @@ button.go:disabled{opacity:.5;cursor:wait}
 const DEMO = false;
 const API_URL = "https://script.google.com/macros/s/AKfycbxR8H2kXLp91CLhkpsnvU0DvjnIHpNrsCW8cmyMOHhmBU7DPUuaahO1RCS-CJWRLULnoQ/exec";
 const STEPS = [
-  {t:"已下單", d:"訂單成立，已經幫你向韓國下單啦", m:["已下單","已訂購"]},
-  {t:"國際運輸中", d:"包裹正飛越海洋，往台灣前進中", m:["國際運輸中","運輸中"]},
-  {t:"準備出貨", d:"已經到台灣囉，正在準備寄給你", m:["準備出貨"]}
+  {t:"已下單", c:["#7c4dbd","#ece4f7","#4a2f7a"], d:"訂單成立，已經幫你向韓國下單啦", m:["已下單","已訂購"]},
+  {t:"抵達集運倉", c:["#d64545","#fde3e1","#8a1f1f"], d:"包裹已抵達集運倉，等待安排國際運輸", m:["抵達集運倉","已到集運倉","集運倉"]},
+  {t:"國際運輸中", c:["#2f78c4","#dcebfa","#1b4f80"], d:"包裹正飛越海洋，往台灣前進中", m:["國際運輸中","運輸中"]},
+  {t:"準備出貨", c:["#2e9a5c","#dff2e5","#1d5a37"], d:"已經到台灣囉，正在準備寄給你", m:["準備出貨"]}
 ];
 /* 去掉狀態文字前面的符號（例如 ✓、🚢、🔴），只留文字 */
 function clean(v){return String(v==null?"":v).replace(/^[^\p{L}\p{N}]+/u,"").trim()}
@@ -149,7 +152,7 @@ function stepIndex(status){
 }
 function timeline(status){
   const cur = stepIndex(status);
-  if(cur<0) return '<div class="note">目前狀態：'+esc(clean(status)||"確認中")+'。有疑問歡迎敲敲我們～</div>';
+  if(cur<0) return '<div class="note">目前狀態：'+esc(clean(status)||"確認中")+'。有疑問歡迎聯絡我們～</div>';
   return '<div class="tl">'+STEPS.map((s,i)=>{
     const k = i<cur?"done":(i===cur?"now":"todo");
     const seg = i===STEPS.length-1?"":'<div class="seg'+(i<cur?" done":"")+'"></div>';
@@ -161,13 +164,15 @@ function miniBar(status){
   return '<span class="bar" aria-hidden="true">'+STEPS.map((x,i)=>'<i'+(cur>=0&&i<=cur?' class="on"':'')+'></i>').join("")+'</span>';
 }
 function greet(n){return 'HI '+esc(n)+'！來看看你的包裹進度'}
+function payClass(v){return clean(v).includes("貨到付款")?"pay-cod":"line"}
+function colorStyle(status){const i=stepIndex(status);if(i<0)return "";const c=STEPS[i].c;return ' style="--sc:'+c[0]+';--sb:'+c[1]+';--st:'+c[2]+'"'}
 function card(o,open,hi){
   const memo = fmtMemo(o.memo);
-  return '<details class="card"'+(open?' open':'')+'>'+
+  return '<details class="card"'+colorStyle(o.itemStatus)+(open?' open':'')+'>'+
    '<summary class="hd"><div class="sm">'+(hi?'<div class="hi">'+greet(o.name)+'</div>':'')+'<div class="brandname">'+esc(o.brand||"代購商品")+'</div>'+
-     '<div class="mini"><span class="pill">'+esc(clean(o.itemStatus)||"確認中")+'</span>'+miniBar(o.itemStatus)+'</div></div><span class="chev" aria-hidden="true"></span></summary>'+
+     '<div class="mini"><span class="pill stat">'+esc(clean(o.itemStatus)||"確認中")+'</span>'+miniBar(o.itemStatus)+'</div></div><span class="chev" aria-hidden="true"></span></summary>'+
    '<div class="sec">'+timeline(o.itemStatus)+'</div>'+
-   '<div class="sec"><div class="srow"><span class="k">對帳狀態</span><span class="pill line">'+esc(clean(o.payment)||"—")+'</span></div></div>'+
+   '<div class="sec"><div class="srow"><span class="k">對帳狀態</span><span class="pill '+payClass(o.payment)+'">'+esc(clean(o.payment)||"—")+'</span></div></div>'+
    '<div class="row"><span class="k">出貨方式</span><span class="v">'+esc(o.shipMethod)+'</span></div>'+
    '<div class="row"><span class="k">國際運費</span><span class="v">'+esc(shipText(o.addShipping))+'</span></div>'+
    '<div class="items"><span class="k">商品內容</span><div class="v">'+esc(o.items)+'</div></div>'+
@@ -188,13 +193,13 @@ const FAKE = {
  "0900000002":[
   {name:"阿宅",amount:2350,payment:"已對帳",itemStatus:"🚢 國際運輸中",shipMethod:"全家 店到店",addShipping:"O",brand:"aespa 日本迷一快閃線上團",items:"迷你專輯 ×2\n透卡 ×1\n海報 ×1",shipDate:"",memo:"運費尚未補收，到貨前會再通知你。"},
   {name:"阿宅",amount:690,payment:"未對帳",itemStatus:"✓已下單",shipMethod:"全家 店到店",addShipping:"X",brand:"TAEYEON 正規四輯 Unspecial",items:"專輯 ×1",shipDate:"",memo:""}],
- "0900000003":[{name:"小花",amount:980,payment:"已對帳",itemStatus:"🔴 準備出貨",shipMethod:"賣貨便",addShipping:"X",brand:"nmixx 手燈",items:"手燈 ×1",shipDate:"2026-12-02T16:00:00.000Z",memo:"2026-12-02T16:00:00.000Z"}],
+ "0900000003":[{name:"小花",amount:980,payment:"貨到付款",itemStatus:"🔴 準備出貨",shipMethod:"賣貨便",addShipping:"X",brand:"nmixx 手燈",items:"手燈 ×1",shipDate:"2026-12-02T16:00:00.000Z",memo:"2026-12-02T16:00:00.000Z"}],
  "0900000005":[
   {name:"小琪",amount:1280,payment:"已對帳",itemStatus:"🔴 準備出貨",shipMethod:"7-11 店到店",addShipping:"X",brand:"heart2hearts ICONIC HEART",items:"專輯 Ver.A ×1",shipDate:"",memo:""},
   {name:"小琪",amount:2350,payment:"已對帳",itemStatus:"🚢 國際運輸中",shipMethod:"7-11 店到店",addShipping:"X",brand:"aespa 日本迷一快閃線上團",items:"迷你專輯 ×2",shipDate:"",memo:""},
   {name:"小琪",amount:690,payment:"未對帳",itemStatus:"✓已下單",shipMethod:"7-11 店到店",addShipping:"X",brand:"TAEYEON 正規四輯 Unspecial",items:"專輯 ×1",shipDate:"",memo:""},
   {name:"小琪",amount:980,payment:"已對帳",itemStatus:"🔴 準備出貨",shipMethod:"7-11 店到店",addShipping:"O",brand:"nmixx 手燈",items:"手燈 ×1",shipDate:"",memo:"運費尚未補收"},
-  {name:"小琪",amount:1500,payment:"已對帳",itemStatus:"🚢 國際運輸中",shipMethod:"7-11 店到店",addShipping:"X",brand:"ITZY 演唱會周邊",items:"應援手幅 ×1\n小卡 ×3",shipDate:"",memo:""},
+  {name:"小琪",amount:1500,payment:"已對帳",itemStatus:"📦 抵達集運倉",shipMethod:"7-11 店到店",addShipping:"X",brand:"ITZY 演唱會周邊",items:"應援手幅 ×1\n小卡 ×3",shipDate:"",memo:""},
   {name:"小琪",amount:760,payment:"已對帳",itemStatus:"✓已下單",shipMethod:"7-11 店到店",addShipping:"X",brand:"NewJeans 迷你專輯",items:"專輯 ×1",shipDate:"",memo:""}],
  "0900000004":[{name:"小明",amount:1500,payment:"已對帳",itemStatus:"缺貨處理中",shipMethod:"7-11 店到店",addShipping:"X",brand:"ITZY 演唱會周邊",items:"應援手幅 ×1",shipDate:"",memo:"這項商品原廠缺貨，我們會盡快私訊你處理方式。"}]
 };
